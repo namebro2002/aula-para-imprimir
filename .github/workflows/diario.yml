@@ -1,0 +1,27 @@
+name: Fábrica diaria
+on:
+  schedule:
+    - cron: "17 9 * * *"   # todos los días, 06:17 en Paraguay
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: fabrica
+jobs:
+  fabrica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt
+      - name: Crear, comprobar y armar la web
+        run: python fabrica.py diario
+        env:
+          GSC_CREDENCIALES: ${{ secrets.GSC_CREDENCIALES }}
+          GSC_SITIO: ${{ secrets.GSC_SITIO }}
+      - name: Publicar
+        run: bash publicar.sh
+      - name: Resumen semanal
+        run: '[ "$(date +%u)" != 1 ] || gh issue create --title "Resumen semanal $(date +%d/%m)" --body-file resumen.md'
+        env: { GH_TOKEN: "${{ github.token }}" }
