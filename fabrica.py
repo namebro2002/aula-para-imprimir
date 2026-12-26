@@ -1,5 +1,6 @@
 """La fábrica.
   python fabrica.py diario           elige, crea, comprueba y publica las fichas del día
+  python fabrica.py validar          revisa temas.json antes de guardar temas nuevos
   python fabrica.py vista salida.html   arma una vista previa en un solo archivo
 """
 import sys, json, shutil, datetime as d
@@ -116,8 +117,29 @@ def vista(sal):
     Path(sal).write_text(P.cascara(CFG, CFG["nombre"], "", v, extra=ex, inicio="#inicio", s="#sopas", m="#matematica", js=js), "utf-8")
 
 
+def validar():
+    """Revisa la lista completa de temas antes de guardarla. Termina con error si algo está mal."""
+    import re
+    mal, vistos = [], set()
+    for t in SECC["sopa-de-letras"]:
+        s, p = t.get("slug", "?"), t.get("palabras", "").split()
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", s): mal.append(f"{s}: dirección inválida")
+        if s in vistos: mal.append(f"{s}: repetido")
+        vistos.add(s)
+        if not t.get("nombre") or not t.get("grupo"): mal.append(f"{s}: falta nombre o grupo")
+        if len(p) != 20 or len({G.limpiar(x) for x in p}) != 20: mal.append(f"{s}: tiene que haber 20 palabras distintas")
+        if any(not re.fullmatch(r"[a-záéíóúüñ]{3,14}", x) for x in p): mal.append(f"{s}: palabra con caracteres o largo inválidos")
+        e = comprobar("sopa-de-letras", t)
+        if e: mal.append(f"{s}: {e[0]}")
+        elif any(len(x["pal"]) != n[2] for x, n in zip(armar("sopa-de-letras", t), G.NIVELES)): mal.append(f"{s}: faltan palabras en algún nivel")
+    print("\n".join(mal) or f"Todo bien: {len(vistos)} temas")
+    print("En cola:", quedan(leer("estado.json", {"publicadas": {}, "rechazadas": {}})))
+    sys.exit(bool(mal))
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["vista"]: vista(sys.argv[2])
+    elif sys.argv[1:2] == ["validar"]: validar()
     elif sys.argv[1:2] == ["diario"]:
         from google_visitas import visitas
         try: vis = visitas()
