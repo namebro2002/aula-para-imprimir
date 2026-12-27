@@ -1,7 +1,7 @@
-# Resumen al 26/12/2026
+# Resumen al 27/12/2026
 
-- Páginas en la web: 25
-- Fichas nuevas en 7 días: 24
+- Páginas en la web: 27
+- Fichas nuevas en 7 días: 26
 - Visitas desde Google en 28 días: todavía sin datos
-- Fichas en cola: 49, alcanzan para 24 días
+- Fichas en cola: 47, alcanzan para 23 días
 - Rechazadas por el control: 0
